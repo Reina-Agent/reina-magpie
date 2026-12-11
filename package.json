@@ -1,0 +1,33 @@
+{
+  "name": "reina-magpie",
+  "version": "0.1.0",
+  "description": "Reina as a Magpie agent: pick Reina's model on Magpie's Agents page and share Magpie's Library with it.",
+  "type": "module",
+  "magpie": {
+    "agent": "./reina.agent.js"
+  },
+  "files": [
+    "reina.agent.js",
+    "icon.js",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:icon": "node scripts/build-icon.mjs",
+    "test": "node --test test/",
+    "e2e": "scripts/e2e.sh",
+    "pack:check": "npm pack --dry-run"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "magpie",
+    "magpie-plugin",
+    "magpie-agent",
+    "reina",
+    "ai-agent"
+  ],
+  "license": "AGPL-3.0-only"
+}
