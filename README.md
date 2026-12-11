@@ -2,7 +2,7 @@
 
 [中文](README.zh-CN.md)
 
-Reina as a [Magpie](https://usemagpie.ai) agent. Reina appears on Magpie's
+[Reina](https://github.com/Reina-Agent/Reina) as a [Magpie](https://usemagpie.ai) agent. Reina appears on Magpie's
 Agents page beside Claude Code and Codex: pick its model there (or with
 `magpie reina <provider/model>`), and Magpie's Library gives it shared
 instructions and MCP servers. Disconnecting puts Reina's own settings back.
@@ -10,11 +10,12 @@ instructions and MCP servers. Disconnecting puts Reina's own settings back.
 ## Install
 
 ```bash
-magpie plugin add /path/to/reina-magpie
+magpie plugin add npm:reina-magpie
 ```
 
 Magpie lists Reina once `~/.reina` exists (Reina has run once) or `reina` is on
-your PATH.
+your PATH. Reina itself is on its
+[releases page](https://github.com/Reina-Agent/Reina/releases/latest).
 
 ## Use
 
@@ -80,6 +81,7 @@ Everything else, `reasoningEffort` included, stays as it was.
 ## Develop
 
 ```bash
+magpie plugin add .    # this folder in place of npm's copy
 npm test               # unit tests, no magpie needed
 npm run e2e            # installs this folder into a throwaway magpie and checks every step
 scripts/sandbox.sh …   # any magpie command, in that sandbox

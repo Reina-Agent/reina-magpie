@@ -2,17 +2,18 @@
 
 [English](README.md)
 
-把 Reina 接入 [Magpie](https://usemagpie.ai)。装上后，Reina 会和 Claude Code、Codex 一起出现在
+把 [Reina](https://github.com/Reina-Agent/Reina) 接入 [Magpie](https://usemagpie.ai)。装上后，Reina 会和 Claude Code、Codex 一起出现在
 Magpie 的 Agents 页面：在那里给它选模型（也可以用 `magpie reina <provider/model>`），Magpie 的
 Library 会把共享指令和 MCP 服务器交给它。断开连接后，Reina 原来的设置会还原。
 
 ## 安装
 
 ```bash
-magpie plugin add /path/to/reina-magpie
+magpie plugin add npm:reina-magpie
 ```
 
 只要 `~/.reina` 存在（Reina 运行过一次），或者 `reina` 在 PATH 上，Magpie 就会列出 Reina。
+Reina 本身在它的[发行页](https://github.com/Reina-Agent/Reina/releases/latest)下载。
 
 ## 使用
 
@@ -70,6 +71,7 @@ magpie reina disconnect                 # 换回 Reina 自己的模型
 ## 开发
 
 ```bash
+magpie plugin add .    # 用本目录代替 npm 上的版本
 npm test               # 单元测试，不需要 magpie
 npm run e2e            # 把本目录装进一次性的 magpie 沙箱，逐步检查
 scripts/sandbox.sh …   # 在同一个沙箱里跑任意 magpie 命令
