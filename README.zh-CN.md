@@ -39,10 +39,11 @@ magpie reina disconnect                 # 换回 Reina 自己的模型
 | `model.provider` | 按模型的主原生端点自动选择（`anthropic-messages`、`openai-responses` 或 `openai-chat`） |
 | `model.baseUrl` | Magpie 网关地址（`anthropic-messages` 用根地址，OpenAI 协议用 `…/v1`） |
 | `model.apiKey` | Reina 在 Magpie 的专属 key，用量记在 Reina 名下 |
-| `model.contextWindowTokens` | 模型的上下文窗口（Magpie 知道时才写） |
-| `model.maxOutputTokens` | 模型单次回复上限（Magpie 知道时才写）：Reina 会把它作为 `max_tokens` 发出 |
-| `model.reasoningLevels` | 映射后的推理强度档位（Magpie 知道时才写） |
-| `model.reasoningDialect` | `openai-chat` 写 `openai`（原生 Anthropic / Responses 不写） |
+| `model.contextWindowTokens` | 模型的上下文窗口；Magpie 不知道时写 `null` 清掉旧值 |
+| `model.maxOutputTokens` | 模型单次回复上限；Magpie 不知道时写 `null` 清掉旧值 |
+| `model.reasoningLevels` | 映射后的推理强度档位；未知时写 `null` |
+| `model.reasoningDialect` | `openai-chat` 写 `openai`，原生 Anthropic / Responses 写 `null` |
+| `model.authMode` | `null`：清掉上一个 provider 的认证方式 |
 | `model.headers` | `{}`：上一个 provider 的自定义请求头可能带着它的凭据 |
 
 其他设置（包括本地 `reasoningEffort`）保持不变。

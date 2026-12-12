@@ -59,10 +59,10 @@ function pickWire(gateway, nativeEndpoints) {
     : [];
   for (const endpoint of endpoints) {
     if (endpoint === '/v1/messages') {
-      return { provider: 'anthropic-messages', baseUrl: gateway.url };
+      return { provider: 'anthropic-messages', baseUrl: gateway.url, dialect: null };
     }
     if (endpoint === '/v1/responses') {
-      return { provider: 'openai-responses', baseUrl: gateway.v1 };
+      return { provider: 'openai-responses', baseUrl: gateway.v1, dialect: null };
     }
     if (endpoint === '/v1/chat/completions') {
       return { provider: 'openai-chat', baseUrl: gateway.v1, dialect: GATEWAY_DIALECT };
@@ -72,9 +72,9 @@ function pickWire(gateway, nativeEndpoints) {
 }
 
 /** Map Magpie's advertised effort names (`none`, `low`, ..., `max`) to Reina's
- * `reasoningLevels` (`off`, `low`, ..., `max`), or undefined when unknown. */
+ * `reasoningLevels` (`off`, `low`, ..., `max`), or null when unknown. */
 function mapEfforts(efforts) {
-  if (!Array.isArray(efforts)) return undefined;
+  if (!Array.isArray(efforts)) return null;
   const seen = new Set();
   const out = [];
   for (const raw of efforts) {
@@ -86,30 +86,30 @@ function mapEfforts(efforts) {
       out.push(mapped);
     }
   }
-  return out.length > 0 ? out : undefined;
+  return out.length > 0 ? out : null;
 }
 
 /** Keys written into `~/.reina/config.json` beside `model.model`. Magpie keeps
- * each key's earlier value and puts it back on disconnect. Omit unknown
- * optional fields rather than writing `null` so older Reina releases keep
- * parsing `config.json` cleanly. */
+ * each key's earlier value and puts it back on disconnect. Writing `null` for
+ * unknown limits/capabilities clears stale values from the previous model, and
+ * Reina's schema treats `null` as unset. */
 export function connect({ gateway, model } = {}) {
   const wire = pickWire(gateway, model?.native_endpoints);
-  const out = {
+  return {
     'model.provider': wire.provider,
     'model.baseUrl': wire.baseUrl,
     'model.apiKey': gateway.key,
-    // The previous provider's custom headers do not apply to the gateway, and
-    // could carry that provider's credentials.
+    'model.reasoningDialect': wire.dialect,
+    // The previous provider's custom headers and authMode do not apply to the
+    // gateway, and headers could carry that provider's credentials.
     'model.headers': {},
+    'model.authMode': null,
+    // Magpie passes 0 for a figure it doesn't know; writing null clears any
+    // larger limit left behind by an earlier model so the gateway won't 400.
+    'model.contextWindowTokens': isCount(model?.context) ? model.context : null,
+    'model.maxOutputTokens': isCount(model?.output) ? model.output : null,
+    'model.reasoningLevels': mapEfforts(model?.efforts),
   };
-  if (wire.dialect) out['model.reasoningDialect'] = wire.dialect;
-  // Magpie passes 0 for a figure it doesn't know.
-  if (isCount(model?.context)) out['model.contextWindowTokens'] = model.context;
-  if (isCount(model?.output)) out['model.maxOutputTokens'] = model.output;
-  const levels = mapEfforts(model?.efforts);
-  if (levels) out['model.reasoningLevels'] = levels;
-  return out;
 }
 
 function isCount(n) {

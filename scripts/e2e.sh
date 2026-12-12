@@ -37,7 +37,7 @@ check() { node --input-type=module -e "$1" "$reina"; }
 echo 'ok  magpie lists Reina with its own model'
 
 # A local vendor on a closed port: no model list to fetch, nothing sent out.
-"$mp" provider add sandboxvendor url=http://127.0.0.1:9/v1 key=sk-sandbox models=sandbox-model >/dev/null 2>&1
+"$mp" provider add sandboxvendor url=http://127.0.0.1:9/v1 key=sk-sandbox models=sandbox-model,unknown-limits >/dev/null 2>&1
 # Its window and reply limit, so Magpie hands connect() both.
 "$mp" model spec sandboxvendor/sandbox-model --context 64000 --output 8192 >/dev/null
 "$mp" reina sandboxvendor/sandbox-model >/dev/null
@@ -54,6 +54,16 @@ check '
   if (m.reasoningEffort !== "high") throw new Error("reasoningEffort was not kept");
 '
 echo 'ok  connect points Reina at the gateway, gives it the new model'"'"'s limits and supports effort'
+
+# Switching to a model with unknown limits clears stale values with null.
+"$mp" reina sandboxvendor/unknown-limits >/dev/null
+check '
+  import { readFileSync } from "node:fs";
+  const m = JSON.parse(readFileSync(process.argv[1] + "/config.json", "utf8")).model;
+  if (m.contextWindowTokens !== null) throw new Error(`expected null contextWindowTokens, got ${m.contextWindowTokens}`);
+  if (m.maxOutputTokens !== null) throw new Error(`expected null maxOutputTokens, got ${m.maxOutputTokens}`);
+'
+echo 'ok  switching to a model with unknown limits clears stale limits with null'
 
 printf 'Shared rule from magpie.\n' | "$mp" library instructions set - >/dev/null
 "$mp" library instructions agents reina >/dev/null

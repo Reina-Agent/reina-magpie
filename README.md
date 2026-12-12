@@ -42,10 +42,11 @@ earlier value and restores it on disconnect; keys that weren't there are removed
 | `model.provider` | matched to the model's primary native endpoint (`anthropic-messages`, `openai-responses`, or `openai-chat`) |
 | `model.baseUrl` | Magpie's gateway (`…` for `anthropic-messages`, `…/v1` for OpenAI endpoints) |
 | `model.apiKey` | Reina's own Magpie key, so usage is counted as Reina's |
-| `model.contextWindowTokens` | the model's window, when Magpie knows it |
-| `model.maxOutputTokens` | the model's reply limit, when Magpie knows it: Reina sends it as `max_tokens` |
-| `model.reasoningLevels` | the model's effort levels mapped to Reina's tiers, when Magpie knows them |
-| `model.reasoningDialect` | `openai` for `openai-chat` (omitted for native Anthropic / Responses) |
+| `model.contextWindowTokens` | the model's window, or `null` when Magpie doesn't know it (clears any stale value) |
+| `model.maxOutputTokens` | the model's reply limit, or `null` when Magpie doesn't know it (clears any stale value) |
+| `model.reasoningLevels` | the model's effort levels mapped to Reina's tiers, or `null` when unknown |
+| `model.reasoningDialect` | `openai` for `openai-chat`, `null` for native Anthropic / Responses |
+| `model.authMode` | `null`: clears any previous provider's auth mode |
 | `model.headers` | `{}`: the previous provider's headers could carry its credentials |
 
 Everything else, including your local `reasoningEffort`, stays as it was.

@@ -54,26 +54,26 @@ test('connect picks the native wire protocol from model.native_endpoints', () =>
   const claude = connect({ gateway, model: { id: 'claude/claude-sonnet-4-6', native_endpoints: ['/v1/messages', '/v1/chat/completions'] } });
   assert.equal(claude['model.provider'], 'anthropic-messages');
   assert.equal(claude['model.baseUrl'], gateway.url);
-  assert.equal('model.reasoningDialect' in claude, false);
+  assert.equal(claude['model.reasoningDialect'], null);
 
   const responses = connect({ gateway, model: { id: 'codex/gpt-5.5', native_endpoints: ['/v1/responses'] } });
   assert.equal(responses['model.provider'], 'openai-responses');
   assert.equal(responses['model.baseUrl'], gateway.v1);
-  assert.equal('model.reasoningDialect' in responses, false);
+  assert.equal(responses['model.reasoningDialect'], null);
 
   const fallback = connect({ gateway, model: { id: 'custom/m1' } });
   assert.equal(fallback['model.provider'], 'openai-chat');
   assert.equal(fallback['model.baseUrl'], gateway.v1);
 });
 
-test('connect writes only non-null values every Reina version accepts', () => {
+test('connect writes only values Reina\'s schema accepts', () => {
   const out = connect({ gateway, model: { context: 200000, efforts: ['none', 'low', 'high', 'extra-high', 'ultra'] } });
   assert.ok(REINA_PROVIDERS.includes(out['model.provider']));
-  assert.ok(REINA_DIALECTS.includes(out['model.reasoningDialect']));
+  assert.ok(out['model.reasoningDialect'] === null || REINA_DIALECTS.includes(out['model.reasoningDialect']));
   assert.deepEqual(out['model.headers'], {});
+  assert.equal(out['model.authMode'], null);
   assert.deepEqual(out['model.reasoningLevels'], ['off', 'low', 'high', 'xhigh']);
   for (const level of out['model.reasoningLevels']) assert.ok(REINA_EFFORTS.includes(level));
-  for (const [k, v] of Object.entries(out)) assert.notEqual(v, null, `${k} must not be null`);
 });
 
 test('connect stays inside the model section', () => {
@@ -81,17 +81,18 @@ test('connect stays inside the model section', () => {
   for (const key of Object.keys(out)) assert.match(key, /^model\.[A-Za-z]+$/);
 });
 
-test('connect writes limits and efforts only when Magpie knows them', () => {
+test('connect writes limits when known and clears stale limits with null when unknown', () => {
   const known = connect({ gateway, model: { context: 128000, output: 8192 } });
   assert.equal(known['model.contextWindowTokens'], 128000);
   assert.equal(known['model.maxOutputTokens'], 8192);
-  // Magpie passes 0 for a figure it doesn't know; omit rather than writing null.
+  // Magpie passes 0 for a figure it doesn't know; returning null clears stale
+  // keys from the previous model and restores cleanly on disconnect.
   const unknown = [undefined, {}, ...[0, -1, 1.5, '8192'].map((n) => ({ context: n, output: n }))];
   for (const model of unknown) {
     const out = connect({ gateway, model });
-    assert.equal('model.contextWindowTokens' in out, false, JSON.stringify(model));
-    assert.equal('model.maxOutputTokens' in out, false, JSON.stringify(model));
-    assert.equal('model.reasoningLevels' in out, false, JSON.stringify(model));
+    assert.equal(out['model.contextWindowTokens'], null, JSON.stringify(model));
+    assert.equal(out['model.maxOutputTokens'], null, JSON.stringify(model));
+    assert.equal(out['model.reasoningLevels'], null, JSON.stringify(model));
   }
 });
 
