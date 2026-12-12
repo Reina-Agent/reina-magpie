@@ -1,7 +1,7 @@
 {
   "name": "reina-magpie",
-  "version": "0.1.0",
-  "description": "Reina as a Magpie agent: pick Reina's model on Magpie's Agents page and share Magpie's Library with it.",
+  "version": "0.2.0",
+  "description": "Reina as a Magpie agent: pick Reina's model and effort on Magpie's Agents page and share Magpie's Library with it.",
   "type": "module",
   "homepage": "https://github.com/Reina-Agent/reina-magpie#readme",
   "repository": {
@@ -13,8 +13,8 @@
     "agent": "./reina.agent.js",
     "name": "Reina",
     "summary": {
-      "en": "Reina on Magpie's Agents page: pick its model from Magpie, give it the Library's instructions and MCP servers, and disconnect to put Reina's own settings back.",
-      "zh": "把 Reina 加到 Magpie 的 Agents 页：用 Magpie 的模型，共享 Library 的指令和 MCP 服务器，断开后还原 Reina 自己的设置。"
+      "en": "Reina on Magpie's Agents page: pick its model (with native Anthropic/Responses/Chat protocol) and effort from Magpie, sync Library instructions, MCP servers and skills, and disconnect cleanly.",
+      "zh": "把 Reina 加到 Magpie 的 Agents 页：用 Magpie 选模型（自动匹配原生 Anthropic/Responses/Chat 协议）和推理强度，共享 Library 的指令、MCP 服务器与技能，断开后完整还原。"
     }
   },
   "files": [

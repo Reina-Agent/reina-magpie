@@ -41,6 +41,7 @@ echo 'ok  magpie lists Reina with its own model'
 # Its window and reply limit, so Magpie hands connect() both.
 "$mp" model spec sandboxvendor/sandbox-model --context 64000 --output 8192 >/dev/null
 "$mp" reina sandboxvendor/sandbox-model >/dev/null
+"$mp" reina effort high >/dev/null
 check '
   import { readFileSync } from "node:fs";
   const m = JSON.parse(readFileSync(process.argv[1] + "/config.json", "utf8")).model;
@@ -52,22 +53,33 @@ check '
   if (JSON.stringify(m.headers) !== "{}") throw new Error("old headers still sent");
   if (m.reasoningEffort !== "high") throw new Error("reasoningEffort was not kept");
 '
-echo 'ok  connect points Reina at the gateway, gives it the new model'"'"'s limits and keeps its other settings'
+echo 'ok  connect points Reina at the gateway, gives it the new model'"'"'s limits and supports effort'
 
 printf 'Shared rule from magpie.\n' | "$mp" library instructions set - >/dev/null
 "$mp" library instructions agents reina >/dev/null
 "$mp" library mcp add probe http://127.0.0.1:9/mcp agents=reina >/dev/null
+plug="$root/.sandbox/demo-plugin"
+mkdir -p "$plug/.claude-plugin" "$plug/skills/demo-skill"
+printf '{"name":"demo-plug","version":"0.1.0","description":"sandbox skill test"}\n' > "$plug/.claude-plugin/plugin.json"
+printf -- '---\nname: demo-skill\ndescription: synced from magpie library\n---\n\n# Demo\n' > "$plug/skills/demo-skill/SKILL.md"
+"$mp" library plugin import "$plug" agents=reina >/dev/null
 "$mp" library sync >/dev/null
 check '
-  import { readFileSync } from "node:fs";
+  import { existsSync, readFileSync } from "node:fs";
   const rules = readFileSync(process.argv[1] + "/rules.md", "utf8");
   if (!rules.includes("Keep answers short.")) throw new Error("the user rules were lost");
   if (!/magpie:begin[\s\S]*Shared rule from magpie\.[\s\S]*magpie:end/.test(rules)) throw new Error("no magpie block");
   const mcp = JSON.parse(readFileSync(process.argv[1] + "/mcp.json", "utf8"));
   if (!mcp.servers?.mine) throw new Error("the user MCP server was lost");
   if (mcp.mcpServers?.probe?.url !== "http://127.0.0.1:9/mcp") throw new Error("no Library MCP server");
+  const skill = readFileSync(process.argv[1] + "/skills/demo-skill/SKILL.md", "utf8");
+  if (!skill.includes("synced from magpie library")) throw new Error("Library skill did not land in ~/.reina/skills");
+  const home = process.argv[1].replace(/\/\.reina$/, "");
+  if (existsSync(home + "/.claude/skills/demo-skill") || existsSync(home + "/.agents/skills/demo-skill")) {
+    throw new Error("Reina Library skill leaked into shared skill folders");
+  }
 '
-echo 'ok  Library instructions and MCP servers land beside the user'"'"'s own'
+echo 'ok  Library instructions, MCP servers and skills land in Reina'"'"'s own folders'
 
 "$mp" reina disconnect >/dev/null 2>&1
 node --input-type=module -e '
