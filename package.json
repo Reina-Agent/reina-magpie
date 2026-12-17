@@ -1,6 +1,6 @@
 {
   "name": "reina-magpie",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Reina as a Magpie agent: pick Reina's model and effort on Magpie's Agents page and share Magpie's Library with it.",
   "type": "module",
   "homepage": "https://github.com/Reina-Agent/reina-magpie#readme",
